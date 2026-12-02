@@ -1354,6 +1354,40 @@ dialog::backdrop {
   color: var(--slate-700);
 }
 
+.qrcode-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 639px) {
+  .qrcode-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qrcode-dual-card {
+  background: #fcfcfd;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.qrcode-dual-card .qrcode-svg-box {
+  padding: 0.55rem;
+}
+
+.qrcode-dual-card .qrcode-svg-box svg {
+  width: min(34vw, 240px);
+  height: min(34vw, 240px);
+}
+
 .inline-qr-btn {
   align-self: center;
   padding: 0.5rem 0.65rem;
@@ -1612,8 +1646,7 @@ dialog::backdrop {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.5rem;">
           <button type="button" id="btn-home-qr" class="btn btn-secondary btn-sm" data-open-qr="entry">入場 QR Code</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-open-qr="preSurvey">① 課前問卷 QR</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-open-qr="preTest">② 課前測驗 QR</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="preBoth">①② 課前問卷＋課前測驗 QR（並列）</button>
           <button type="button" class="btn btn-ghost btn-sm" data-open-qr="postSurvey">④ 課後問卷 QR</button>
         </div>
       </div>
@@ -1664,8 +1697,11 @@ dialog::backdrop {
     <!-- 步驟 1：課前準備與測驗 -->
     <section id="view-prep" aria-labelledby="prep-heading" hidden>
       <div class="card">
-        <h2 id="prep-heading" class="section-heading">步驟 1：課前 IRB、問卷與心血管知識前測</h2>
-        <p class="lead-text">請先完成以下三項課前表單（點選連結會另開新分頁；若需要編號可直接按右上角「複製編號」貼上）。</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+          <h2 id="prep-heading" class="section-heading" style="margin:0;">步驟 1：課前 IRB、問卷與心血管知識前測</h2>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="preBoth">並列投影：課前問卷 ＋ 課前測驗 QR Code</button>
+        </div>
+        <p class="lead-text" style="margin-top:0.4rem;">請先完成以下三項課前表單（點選連結會另開新分頁；若需要編號可直接按右上角「複製編號」貼上）。</p>
 
         <div id="prep-form-grid" class="grid-3">
           <article class="form-task-card" id="task-card-irb">
@@ -2187,14 +2223,12 @@ dialog::backdrop {
     <div class="dialog-body">
       <div id="qr-tablist" class="subtab-list" role="tablist" aria-label="切換 QR Code 項目">
         <button type="button" role="tab" id="tab-qr-entry" class="subtab-btn" data-qr-key="entry" data-panel="panel-qr-entry" aria-selected="true" tabindex="0">🏠 工作坊入場</button>
-        <button type="button" role="tab" id="tab-qr-preSurvey" class="subtab-btn" data-qr-key="preSurvey" data-panel="panel-qr-preSurvey" aria-selected="false" tabindex="-1">① 課前問卷</button>
-        <button type="button" role="tab" id="tab-qr-preTest" class="subtab-btn" data-qr-key="preTest" data-panel="panel-qr-preTest" aria-selected="false" tabindex="-1">② 課前測驗</button>
+        <button type="button" role="tab" id="tab-qr-preBoth" class="subtab-btn" data-qr-key="preBoth" data-panel="panel-qr-preBoth" aria-selected="false" tabindex="-1">①② 課前問卷 ＋ 課前測驗</button>
         <button type="button" role="tab" id="tab-qr-postSurvey" class="subtab-btn" data-qr-key="postSurvey" data-panel="panel-qr-postSurvey" aria-selected="false" tabindex="-1">④ 課後問卷</button>
         <button type="button" role="tab" id="tab-qr-irb" class="subtab-btn" data-qr-key="irb" data-panel="panel-qr-irb" aria-selected="false" tabindex="-1" hidden>IRB 同意書</button>
       </div>
       <div role="tabpanel" id="panel-qr-entry" aria-labelledby="tab-qr-entry"><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="entry"></div></div></div>
-      <div role="tabpanel" id="panel-qr-preSurvey" aria-labelledby="tab-qr-preSurvey" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="preSurvey"></div></div></div>
-      <div role="tabpanel" id="panel-qr-preTest" aria-labelledby="tab-qr-preTest" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="preTest"></div></div></div>
+      <div role="tabpanel" id="panel-qr-preBoth" aria-labelledby="tab-qr-preBoth" hidden><div class="subtab-panel-inner"><div id="qr-dual-pre-box" class="qrcode-dual-grid"></div></div></div>
       <div role="tabpanel" id="panel-qr-postSurvey" aria-labelledby="tab-qr-postSurvey" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="postSurvey"></div></div></div>
       <div role="tabpanel" id="panel-qr-irb" aria-labelledby="tab-qr-irb" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="irb"></div></div></div>
     </div>
@@ -6098,29 +6132,42 @@ window.renderQrSvg = function (text, ariaLabel) {
   }
 
   function syncQrModalFooter(qrKey) {
+    const openLink = document.getElementById('btn-open-qr-link');
+    const copyBtn = document.getElementById('btn-copy-qr-url');
+    if (qrKey === 'preBoth') {
+      state.activeQrKey = 'preBoth';
+      if (openLink) openLink.hidden = true;
+      if (copyBtn) copyBtn.hidden = true;
+      return;
+    }
     const items = getQrItemsMap();
     const item = items[qrKey] && items[qrKey].url ? items[qrKey] : items.entry;
     state.activeQrKey = item.key;
-    const openLink = document.getElementById('btn-open-qr-link');
     if (openLink) {
+      openLink.hidden = false;
       openLink.href = item.url;
-      openLink.textContent = item.key === 'entry' ? '在新分頁開啟入口' : '直接開啟此表單';
+      openLink.textContent = item.key === 'entry' ? '在新分頁開啟入口' : '直接開啟此表單 ↗';
     }
+    if (copyBtn) copyBtn.hidden = false;
   }
 
   function openQrDialog(requestedKey) {
     const items = getQrItemsMap();
     let key = (!requestedKey || requestedKey === '1') ? 'entry' : String(requestedKey);
-    if (!items[key] || !items[key].url) key = 'entry';
+    if (key === 'preSurvey' || key === 'preTest' || key === 'preBoth') {
+      key = 'preBoth';
+    } else if (!items[key] || !items[key].url) {
+      key = 'entry';
+    }
 
     const irbTab = document.getElementById('tab-qr-irb');
     if (irbTab) irbTab.hidden = !items.irb.url;
 
-    Object.keys(items).forEach(function (k) {
+    ['entry', 'postSurvey', 'irb'].forEach(function (k) {
       const box = document.querySelector('[data-qr-panel-box="' + k + '"]');
       const it = items[k];
       if (!box) return;
-      if (!it.url) {
+      if (!it || !it.url) {
         box.innerHTML = '<p class="field-hint">尚未設定此項目連結。</p>';
         return;
       }
@@ -6134,6 +6181,26 @@ window.renderQrSvg = function (text, ariaLabel) {
         '<div class="qrcode-svg-box">' + svgHtml + '</div>' +
         '<div class="qrcode-url-box">' + escapeHtml(it.url) + '</div>';
     });
+
+    const dualBox = document.getElementById('qr-dual-pre-box');
+    if (dualBox) {
+      dualBox.innerHTML = [items.preSurvey, items.preTest].map(function (it, idx) {
+        const prefix = idx === 0 ? '① ' : '② ';
+        const svgHtml = (it && it.url && typeof window.renderQrSvg === 'function')
+          ? window.renderQrSvg(it.url, it.title + ' QR Code')
+          : '';
+        return '<div class="qrcode-dual-card" data-dual-qr-key="' + escapeHtml(it.key) + '">' +
+          '<span class="badge badge-crimson">' + escapeHtml(it.badge) + '</span>' +
+          '<h2 style="margin:0;font-size:1.05rem;font-weight:800;color:var(--slate-900);">' + escapeHtml(prefix + it.title) + '</h2>' +
+          '<div class="qrcode-svg-box">' + svgHtml + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem;">' +
+          '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-track-step="' + escapeHtml(it.key) + '">直接填寫 ↗</a>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-copy-direct-url="' + escapeHtml(it.url) + '" data-copy-direct-title="' + escapeHtml(it.title) + '">複製網址</button>' +
+          '</div>' +
+          '<div class="qrcode-url-box" style="font-size:0.74rem;padding:0.4rem 0.55rem;">' + escapeHtml(it.url) + '</div>' +
+          '</div>';
+      }).join('');
+    }
 
     const tablist = document.getElementById('qr-tablist');
     const targetTab = document.getElementById('tab-qr-' + key) || document.getElementById('tab-qr-entry');
@@ -6792,6 +6859,21 @@ window.renderQrSvg = function (text, ariaLabel) {
       const qrBtn = e.target.closest('[data-open-qr]');
       if (qrBtn) {
         openQrDialog(qrBtn.dataset.openQr);
+        return;
+      }
+
+      // 並列 QR 卡片內「複製網址」按鈕
+      const copyDirectBtn = e.target.closest('[data-copy-direct-url]');
+      if (copyDirectBtn) {
+        const u = copyDirectBtn.dataset.copyDirectUrl || '';
+        const t = copyDirectBtn.dataset.copyDirectTitle || '表單';
+        if (u && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(function () {
+            showToast('已複製「' + t + '」網址！');
+          });
+        } else if (u) {
+          showToast('網址：' + u);
+        }
         return;
       }
 
