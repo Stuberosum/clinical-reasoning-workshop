@@ -7112,11 +7112,13 @@ window.renderQrSvg = function (text) {
       document.getElementById('dialog-teacher-pin').showModal();
     }
 
-    if (state.user && state.user.participantId) {
-      onUserAuthenticated();
-      setView('prep');
-    } else {
-      setView('login');
+    if (!state.isTeacher) {
+      if (state.user && state.user.participantId) {
+        onUserAuthenticated();
+        setView('prep');
+      } else {
+        setView('login');
+      }
     }
   }
 
