@@ -1351,6 +1351,106 @@ dialog::backdrop {
   color: var(--slate-700);
 }
 
+/* Teacher Class Annotation Heatmap & Student Mark Badges */
+.heat-seg {
+  display: inline;
+  padding: 0.1rem 0.25rem;
+  border-radius: 6px;
+}
+
+.heat-seg.has-marks {
+  background: #fef9c3;
+  border-bottom: 2px solid #d97706;
+}
+
+.heat-seg.has-question {
+  background: #fdf2f4;
+  border-bottom: 2px dashed var(--crimson);
+}
+
+.heat-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-inline-start: 0.25rem;
+  vertical-align: middle;
+}
+
+.heat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.02rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.heat-pill-circle {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #b45309;
+}
+
+.heat-pill-underline {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border: 1px solid #1d4ed8;
+}
+
+.heat-pill-question {
+  background: var(--crimson);
+  color: #fff;
+  border: 1px solid var(--crimson-dark);
+}
+
+.student-marks-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--slate-200);
+  font-size: 0.84rem;
+}
+
+.student-mark-line {
+  margin: 0;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.teacher-ws-card {
+  background: #fff;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+  margin-block-end: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.teacher-ws-card.is-selected {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px var(--crimson-border);
+  background: #fffafa;
+}
+
+.teacher-annot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--crimson-soft);
+  border: 1px solid var(--crimson-border);
+  border-radius: var(--radius-sm);
+  margin-block-end: 0.75rem;
+  font-size: 0.88rem;
+}
+
 .site-footer {
   border-top: 1px solid var(--slate-200);
   background: #fff;
@@ -1689,13 +1789,19 @@ dialog::backdrop {
             <button type="button" id="btn-clear-ws-annots" class="btn btn-ghost btn-sm">清除全部標注</button>
           </div>
 
-          <div class="annot-toolbar" role="group" aria-label="病歷標注工具列" data-annot-scope="ws">
-            <button type="button" class="annot-tool-btn" data-tool="circle" aria-pressed="true">〇 圈起來（重要）</button>
-            <button type="button" class="annot-tool-btn" data-tool="underline" aria-pressed="false">＿ 畫底線（怪怪的）</button>
-            <button type="button" class="annot-tool-btn" data-tool="question" aria-pressed="false">? 打問號（看不懂）</button>
-            <button type="button" class="annot-tool-btn" data-tool="eraser" aria-pressed="false">橡皮擦</button>
+          <div id="ws-student-annot-controls">
+            <div class="annot-toolbar" role="group" aria-label="病歷標注工具列" data-annot-scope="ws">
+              <button type="button" class="annot-tool-btn" data-tool="circle" aria-pressed="true">〇 圈起來（重要）</button>
+              <button type="button" class="annot-tool-btn" data-tool="underline" aria-pressed="false">＿ 畫底線（怪怪的）</button>
+              <button type="button" class="annot-tool-btn" data-tool="question" aria-pressed="false">? 打問號（看不懂）</button>
+              <button type="button" class="annot-tool-btn" data-tool="eraser" aria-pressed="false">橡皮擦</button>
+            </div>
+            <p class="field-hint" style="margin-bottom:0.65rem;">點選上方工具後點擊下方詞句即可標注；<strong>同一詞句可同時疊加 〇、＿、? 多種標記</strong>（再點一次相同工具可單獨取消，或用橡皮擦整處清除）。</p>
           </div>
-          <p class="field-hint" style="margin-bottom:0.65rem;">點選上方工具後點擊下方詞句即可標注；<strong>同一詞句可同時疊加 〇、＿、? 多種標記</strong>（再點一次相同工具可單獨取消，或用橡皮擦整處清除）。</p>
+          <div id="ws-teacher-annot-bar" class="teacher-annot-bar" hidden>
+            <span id="ws-teacher-annot-label"><strong>📊 全班病歷標記熱區總覽</strong></span>
+            <button type="button" id="btn-ws-teacher-show-all" class="btn btn-secondary btn-sm" hidden>回到全班標記總覽</button>
+          </div>
 
           <div id="ws-case-prose" class="case-prose"></div>
           <div id="ws-annot-summary" class="annot-summary-box" aria-live="polite"></div>
@@ -1780,22 +1886,30 @@ dialog::backdrop {
           </div>
         </form>
 
-        <!-- 教師模式專用唯讀題目總覽（移除答案輸入框） -->
+        <!-- 教師模式專用：全班學習單與學生標記檢視看板（移除答案輸入框） -->
         <article id="ws-teacher-readonly" class="card" aria-labelledby="ws-teacher-ro-title" hidden>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem;">
-            <h3 id="ws-teacher-ro-title" class="card-title" style="margin:0;">臨床推理學習單題目總覽（教師投影檢視）</h3>
-            <span class="badge badge-crimson">教師模式已隱藏輸入視窗</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+            <h3 id="ws-teacher-ro-title" class="card-title" style="margin:0;">學生學習單與病歷標記檢視（教師模式）</h3>
+            <span id="ws-teacher-count-badge" class="badge badge-crimson">已送出 0 份</span>
           </div>
-          <p class="field-hint" style="margin-bottom:0.85rem;">學生端右側會顯示完整作答欄位並自動寫入 Google 試算表；若需測試學生作答視窗，請按上方「離開教師模式」。</p>
-          <ol class="teacher-prompt-list">
-            <li>用一句話描述這位病人。</li>
-            <li>列出至少三個鑑別診斷（依可能性由高到低排序），並填寫支持證據、不支持證據與待查資訊。</li>
-            <li>寫出「絕對不能漏掉（一定要先排除）」的診斷與理由。</li>
-            <li>列出下一步會做的檢查、處置或安排，以及每項背後的目的（排除／確認什麼）。</li>
-            <li>我現在最不確定的是什麼？（寫出具體的一點）</li>
-            <li>我還缺哪些知識，才能對這個病人更有把握？（具體知識缺口）</li>
-            <li>排第一的診斷正確機率大概幾成？（0%–100% 單選尺規，可保持留白）</li>
-          </ol>
+          <p class="field-hint" style="margin-bottom:0.75rem;">點選任一位同學的卡片，左側病歷會立即還原顯示該生的 <strong>〇 / ＿ / ?</strong> 標記位置；切換上方「案例 A / B」可查看不同案例的全班標記與作答。</p>
+
+          <div id="ws-teacher-submissions"></div>
+
+          <details class="guide-accordion" style="margin-top:0.85rem;">
+            <summary>查看臨床推理學習單第 1～7 題題目結構</summary>
+            <div class="kb-accordion-body">
+              <ol class="teacher-prompt-list" style="font-size:0.95rem;">
+                <li>用一句話描述這位病人。</li>
+                <li>列出至少三個鑑別診斷（依可能性由高到低排序），並填寫支持證據、不支持證據與待查資訊。</li>
+                <li>寫出「絕對不能漏掉（一定要先排除）」的診斷與理由。</li>
+                <li>列出下一步會做的檢查、處置或安排，以及每項背後的目的（排除／確認什麼）。</li>
+                <li>我現在最不確定的是什麼？（寫出具體的一點）</li>
+                <li>我還缺哪些知識，才能對這個病人更有把握？（具體知識缺口）</li>
+                <li>排第一的診斷正確機率大概幾成？（0%–100% 單選尺規，可保持留白）</li>
+              </ol>
+            </div>
+          </details>
         </article>
       </div>
 
@@ -4441,7 +4555,14 @@ window.renderQrSvg = function (text) {
     teacherPin: '',
     showTeacherNotes: true,
     teacherAnon: false,
-    teacherData: { participants: [], responses: { Stage1: [], Stage2: [], Stage3: [] }, spreadsheetUrl: '' },
+    teacherData: {
+      participants: [],
+      responses: { Stage1: [], Stage2: [], Stage3: [] },
+      worksheets: { A: [], B: [] },
+      spreadsheetUrl: '',
+    },
+    teacherSelectedWsPid: '',
+    demoAnnotSyncTimer: null,
     pickedParticipantId: '',
     pollHandle: null,
   };
@@ -4561,15 +4682,19 @@ window.renderQrSvg = function (text) {
       const p = ensureParticipant(payload.participantId, payload.stageLevel, payload.identity);
       if (!db.classroom[sCode]) db.classroom[sCode] = { Stage1: {}, Stage2: {}, Stage3: {} };
       const stKey = 'Stage' + payload.stage;
+      const existing = db.classroom[sCode][stKey][payload.participantId] || {};
+      const onlyAnnots = Boolean(payload.onlyAnnotations);
       db.classroom[sCode][stKey][payload.participantId] = {
         timestamp: now,
         participantId: payload.participantId,
         stageLevel: payload.stageLevel || p.stageLevel,
         stage: payload.stage,
-        q1: String(payload.q1 || '').trim(),
-        q2: String(payload.q2 || '').trim(),
-        q3: String(payload.q3 || '').trim(),
-        confidence: payload.confidence === '' || payload.confidence == null ? '' : String(payload.confidence),
+        q1: onlyAnnots ? String(existing.q1 || '') : String(payload.q1 || '').trim(),
+        q2: onlyAnnots ? String(existing.q2 || '') : String(payload.q2 || '').trim(),
+        q3: onlyAnnots ? String(existing.q3 || '') : String(payload.q3 || '').trim(),
+        confidence: onlyAnnots
+          ? (existing.confidence === undefined ? '' : String(existing.confidence))
+          : (payload.confidence === '' || payload.confidence == null ? '' : String(payload.confidence)),
         annotationSummary: String(payload.annotationSummary || '').trim(),
         annotations: payload.annotations || {},
       };
@@ -4600,7 +4725,7 @@ window.renderQrSvg = function (text) {
     if (fnName === 'apiSubmitWorksheet') {
       const p = ensureParticipant(payload.participantId, payload.stageLevel, payload.identity);
       const subId = sCode + '_' + payload.participantId + '_' + payload.caseId + '_' + Date.now();
-      db.worksheets.push(Object.assign({ submissionId: subId, savedAt: now }, payload));
+      db.worksheets.push(Object.assign({ submissionId: subId, sessionCode: sCode, savedAt: now }, payload));
       if (payload.caseId === 'A') p.worksheetADoneAt = now;
       if (payload.caseId === 'B') p.worksheetBDoneAt = now;
       saveMockDb(db);
@@ -4631,11 +4756,46 @@ window.renderQrSvg = function (text) {
           }
         });
         const cMap = db.classroom[sCode] || { Stage1: {}, Stage2: {}, Stage3: {} };
+        const wsMap = { A: {}, B: {} };
+        (db.worksheets || []).forEach(function (w) {
+          const wSess = w.sessionCode || sCode;
+          const cid = String(w.caseId || '').toUpperCase();
+          if (wSess === sCode && (cid === 'A' || cid === 'B')) {
+            const st = w.annotationStats || {};
+            const ddx0 = (w.ddxList && w.ddxList[0]) || {};
+            wsMap[cid][w.participantId] = {
+              timestamp: w.savedAt || now,
+              participantId: w.participantId,
+              stageLevel: w.stageLevel || '',
+              caseId: cid,
+              timepoint: w.timepoint || '課後',
+              circleText: st.circleText || '',
+              underlineText: st.underlineText || '',
+              questionText: st.questionText || '',
+              totalAnnotations: Number(st.total || 0),
+              circleCount: Number(st.circleCount || 0),
+              underlineCount: Number(st.underlineCount || 0),
+              questionCount: Number(st.questionCount || 0),
+              q1Summary: w.q1Summary || '',
+              ddx1: ddx0.dx || '',
+              q3Dx: w.q3Dx || '',
+              q3Reason: w.q3Reason || '',
+              q5Uncertain: w.q5Uncertain || '',
+              q6Gap: w.q6Gap || '',
+              q7Confidence: w.q7Confidence === undefined ? '' : String(w.q7Confidence),
+              annotations: w.annotations || {},
+            };
+          }
+        });
         out.participants = sessP;
         out.responses = {
           Stage1: Object.values(cMap.Stage1 || {}),
           Stage2: Object.values(cMap.Stage2 || {}),
           Stage3: Object.values(cMap.Stage3 || {}),
+        };
+        out.worksheets = {
+          A: Object.values(wsMap.A),
+          B: Object.values(wsMap.B),
         };
         out.spreadsheetUrl = '';
       }
@@ -4801,8 +4961,8 @@ window.renderQrSvg = function (text) {
       renderDemoStageBody();
       renderTeacherLiveWall();
     } else if (viewName === 'worksheet') {
-      renderWorksheetCase();
       syncTeacherWorksheetMode();
+      if (state.isTeacher) syncClassroomNow(true);
     } else if (viewName === 'post') {
       renderProgressChecklist();
     }
@@ -4978,6 +5138,218 @@ window.renderQrSvg = function (text) {
       buildGroup('? 看不懂的地方', 'question', stats.questionList, 'badge-crimson');
   }
 
+  function formatFullAnnotationSummary(stats) {
+    if (!stats || !stats.total) return '';
+    const parts = [];
+    if (stats.circleCount) parts.push('〇(' + stats.circleCount + '): ' + stats.circleText);
+    if (stats.underlineCount) parts.push('＿(' + stats.underlineCount + '): ' + stats.underlineText);
+    if (stats.questionCount) parts.push('?(' + stats.questionCount + '): ' + stats.questionText);
+    return parts.join(' ｜ ');
+  }
+
+  function renderStudentMarksBlockHtml(paragraphs, annotationsObj, fallbackSummary, precomputedTexts) {
+    const stats = computeAnnotationStats(paragraphs, annotationsObj || {});
+    const circleText = stats.circleCount ? stats.circleText : ((precomputedTexts && precomputedTexts.circleText) || '');
+    const underlineText = stats.underlineCount ? stats.underlineText : ((precomputedTexts && precomputedTexts.underlineText) || '');
+    const questionText = stats.questionCount ? stats.questionText : ((precomputedTexts && precomputedTexts.questionText) || '');
+    const circleCnt = stats.circleCount || (precomputedTexts ? Number(precomputedTexts.circleCount || 0) : 0);
+    const underlineCnt = stats.underlineCount || (precomputedTexts ? Number(precomputedTexts.underlineCount || 0) : 0);
+    const questionCnt = stats.questionCount || (precomputedTexts ? Number(precomputedTexts.questionCount || 0) : 0);
+
+    const lines = [];
+    if (circleText) {
+      lines.push('<p class="student-mark-line"><span class="heat-pill heat-pill-circle">〇 重要' +
+        (circleCnt ? ' ' + circleCnt : '') + '</span> ' + escapeHtml(circleText) + '</p>');
+    }
+    if (underlineText) {
+      lines.push('<p class="student-mark-line"><span class="heat-pill heat-pill-underline">＿ 怪怪的' +
+        (underlineCnt ? ' ' + underlineCnt : '') + '</span> ' + escapeHtml(underlineText) + '</p>');
+    }
+    if (questionText) {
+      lines.push('<p class="student-mark-line"><span class="heat-pill heat-pill-question">? 看不懂' +
+        (questionCnt ? ' ' + questionCnt : '') + '</span> ' + escapeHtml(questionText) + '</p>');
+    }
+    if (lines.length) {
+      return '<div class="student-marks-block">' + lines.join('') + '</div>';
+    }
+    if (fallbackSummary) {
+      return '<div class="student-marks-block"><p class="student-mark-line"><span class="field-hint">病歷標注：</span>' +
+        escapeHtml(fallbackSummary) + '</p></div>';
+    }
+    return '';
+  }
+
+  function renderClassHeatmapProseAndSummary(paragraphs, submissionsList) {
+    const list = submissionsList || [];
+    const segCounts = {};
+    let markedStudents = 0;
+    let totalMarks = 0;
+
+    list.forEach(function (item, idx) {
+      const annots = item && item.annotations ? item.annotations : {};
+      const label = state.teacherAnon ? ('同學 #' + (idx + 1)) : ('編號 ' + (item.participantId || '?'));
+      let studentHasMark = false;
+      Object.keys(annots).forEach(function (segId) {
+        const marks = normalizeMarks(annots[segId]);
+        if (!marks.length) return;
+        studentHasMark = true;
+        if (!segCounts[segId]) {
+          segCounts[segId] = {
+            circle: 0,
+            underline: 0,
+            question: 0,
+            students: { circle: [], underline: [], question: [] },
+          };
+        }
+        marks.forEach(function (m) {
+          segCounts[segId][m]++;
+          segCounts[segId].students[m].push(label);
+          totalMarks++;
+        });
+      });
+      if (studentHasMark) markedStudents++;
+    });
+
+    const segTextMap = {};
+    const proseHtml = paragraphs.map(function (segList) {
+      const inner = segList.map(function (seg) {
+        if (seg.punc) return escapeHtml(seg.text);
+        segTextMap[seg.id] = seg.text;
+        const c = segCounts[seg.id];
+        if (!c || (c.circle + c.underline + c.question) === 0) {
+          return '<span class="heat-seg">' + escapeHtml(seg.text) + '</span>';
+        }
+        const cls = 'heat-seg has-marks' + (c.question > 0 ? ' has-question' : '');
+        const pills = [];
+        const tipParts = [];
+        if (c.circle > 0) {
+          pills.push('<span class="heat-pill heat-pill-circle">〇' + c.circle + '</span>');
+          tipParts.push('〇重要(' + c.circle + '): ' + c.students.circle.join('、'));
+        }
+        if (c.underline > 0) {
+          pills.push('<span class="heat-pill heat-pill-underline">＿' + c.underline + '</span>');
+          tipParts.push('＿怪怪的(' + c.underline + '): ' + c.students.underline.join('、'));
+        }
+        if (c.question > 0) {
+          pills.push('<span class="heat-pill heat-pill-question">?' + c.question + '</span>');
+          tipParts.push('?看不懂(' + c.question + '): ' + c.students.question.join('、'));
+        }
+        return '<span class="' + cls + '" title="' + escapeHtml(tipParts.join(' ｜ ')) + '">' +
+          escapeHtml(seg.text) + '<span class="heat-counts">' + pills.join('') + '</span></span>';
+      }).join('');
+      return '<p>' + inner + '</p>';
+    }).join('');
+
+    if (totalMarks === 0) {
+      return {
+        markedStudents: 0,
+        totalMarks: 0,
+        proseHtml: proseHtml,
+        summaryHtml: '<div class="field-hint">目前尚未收到同學的病歷標記（同學在病歷上點擊詞句標記 〇 / ＿ / ? 後會自動即時同步，畫面每 4 秒更新）。</div>',
+      };
+    }
+
+    function buildHeatGroup(title, markKey, pillClass) {
+      const rows = Object.keys(segCounts)
+        .filter(function (sid) { return segCounts[sid][markKey] > 0 && segTextMap[sid]; })
+        .map(function (sid) {
+          return {
+            text: segTextMap[sid],
+            count: segCounts[sid][markKey],
+            students: segCounts[sid].students[markKey],
+          };
+        })
+        .sort(function (a, b) { return b.count - a.count; });
+      if (!rows.length) return '';
+      const chips = rows.map(function (r) {
+        return '<span class="annot-chip" title="' + escapeHtml(r.students.join('、')) + '">' +
+          '<span class="heat-pill ' + pillClass + '">' + r.count + '人</span> ' +
+          escapeHtml(r.text) +
+          '<span class="field-hint" style="font-size:0.74rem;">（' + escapeHtml(r.students.join('、')) + '）</span>' +
+          '</span>';
+      }).join('');
+      return '<div><div style="font-weight:700;font-size:0.86rem;margin-bottom:0.3rem;">' + title + '（' + rows.length + ' 處）</div>' +
+        '<div class="annot-chip-list">' + chips + '</div></div>';
+    }
+
+    const summaryHtml =
+      '<div style="font-weight:700;font-size:0.9rem;">📊 全班病歷標記彙整（共 ' + markedStudents + ' 位同學標記，合計 ' + totalMarks + ' 個標記）</div>' +
+      buildHeatGroup('? 看不懂的地方（建議優先講解）', 'question', 'heat-pill-question') +
+      buildHeatGroup('＿ 覺得怪怪的地方', 'underline', 'heat-pill-underline') +
+      buildHeatGroup('〇 覺得重要的線索', 'circle', 'heat-pill-circle');
+
+    return {
+      markedStudents: markedStudents,
+      totalMarks: totalMarks,
+      proseHtml: proseHtml,
+      summaryHtml: summaryHtml,
+    };
+  }
+
+  function refreshTeacherDemoHeatmap() {
+    if (!state.isTeacher || state.currentView !== 'demo' || state.demoViewStage !== 2) return;
+    const proseEl = document.getElementById('demo-hpi-prose');
+    const sumEl = document.getElementById('demo-annot-summary');
+    if (!proseEl || !sumEl) return;
+    const st = CASE_DATA.demoCase.stages[2];
+    const list = (state.teacherData.responses && state.teacherData.responses.Stage2) || [];
+    const heat = renderClassHeatmapProseAndSummary(st.hpiParagraphs, list);
+    proseEl.innerHTML = heat.proseHtml;
+    sumEl.innerHTML = heat.summaryHtml;
+    const cntBadge = document.getElementById('demo-teacher-mark-count');
+    if (cntBadge) {
+      cntBadge.textContent = '已標記 ' + heat.markedStudents + ' 人（共 ' + heat.totalMarks + ' 處）';
+    }
+  }
+
+  function scheduleDemoAnnotationAutoSync() {
+    if (!state.user || state.isTeacher) return;
+    const badge = document.getElementById('demo-annot-sync-badge');
+    if (badge) badge.textContent = '標記同步中…';
+    clearTimeout(state.demoAnnotSyncTimer);
+    state.demoAnnotSyncTimer = setTimeout(async function () {
+      if (!state.user || state.isTeacher) return;
+      const st = CASE_DATA.demoCase.stages[2];
+      const stStats = computeAnnotationStats(st.hpiParagraphs, state.demoAnnotations);
+      const summaryText = formatFullAnnotationSummary(stStats);
+      try {
+        const res = await gasCall('apiSubmitStageResponse', {
+          participantId: state.user.participantId,
+          stageLevel: state.user.stageLevel,
+          identity: state.user.identity,
+          stage: 2,
+          onlyAnnotations: true,
+          annotationSummary: summaryText,
+          annotations: Object.assign({}, state.demoAnnotations),
+        });
+        if (res && res.ok) {
+          const prev = state.myStageResponses.Stage2 || {};
+          state.myStageResponses.Stage2 = Object.assign({}, prev, {
+            annotationSummary: summaryText,
+            annotations: Object.assign({}, state.demoAnnotations),
+          });
+          if (res.stageCount) {
+            state.participantProgress.classroomStagesCount = res.stageCount;
+          }
+          const b = document.getElementById('demo-annot-sync-badge');
+          if (b) b.textContent = '標記已即時同步 ' + String(res.savedAt || nowLocalStr()).slice(11, 19);
+        }
+      } catch (err) {
+        const b = document.getElementById('demo-annot-sync-badge');
+        if (b) b.textContent = '同步重試中（送出表單也會一併上傳）';
+      }
+    }, 900);
+  }
+
+  function applyTeacherDataFromRes(res) {
+    state.teacherData = {
+      participants: (res && res.participants) || [],
+      responses: (res && res.responses) || { Stage1: [], Stage2: [], Stage3: [] },
+      worksheets: (res && res.worksheets) || { A: [], B: [] },
+      spreadsheetUrl: (res && res.spreadsheetUrl) || '',
+    };
+  }
+
   /* =========================================================================
    * 步驟 2：示範案例互動（王大明 66M）與教師即時看板
    * ========================================================================= */
@@ -5031,19 +5403,37 @@ window.renderQrSvg = function (text) {
         escapeHtml(st.chiefComplaint) + '</div>' +
         renderDemoPromptForm(1, st);
     } else if (idx === 2) {
-      const demoStats = computeAnnotationStats(st.hpiParagraphs, state.demoAnnotations);
+      if (state.isTeacher) {
+        const s2List = (state.teacherData.responses && state.teacherData.responses.Stage2) || [];
+        const heat = renderClassHeatmapProseAndSummary(st.hpiParagraphs, s2List);
+        html +=
+          '<div class="card" style="background:#fcfcfd;">' +
+          '<div class="teacher-annot-bar">' +
+          '<span><strong>📊 全班現在病史標記熱區（教師檢視）</strong>：學生點擊病歷詞句即自動即時同步</span>' +
+          '<span id="demo-teacher-mark-count" class="badge badge-crimson">已標記 ' + heat.markedStudents + ' 人（共 ' + heat.totalMarks + ' 處）</span>' +
+          '</div>' +
+          '<div id="demo-hpi-prose" class="case-prose">' + heat.proseHtml + '</div>' +
+          '<div id="demo-annot-summary" class="annot-summary-box">' + heat.summaryHtml + '</div>' +
+          '</div>';
+      } else {
+        const demoStats = computeAnnotationStats(st.hpiParagraphs, state.demoAnnotations);
+        html +=
+          '<div class="card" style="background:#fcfcfd;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.45rem;margin-bottom:0.5rem;">' +
+          '<h4 class="kb-h3" style="margin:0;">現在病史：他自己是怎麼說的（點選工具後點擊詞句標注；同一詞句可同時疊加 〇、＿、?）</h4>' +
+          '<span id="demo-annot-sync-badge" class="badge">點選詞句會自動同步給老師</span>' +
+          '</div>' +
+          '<div class="annot-toolbar" role="group" aria-label="示範案例標注工具" data-annot-scope="demo">' +
+          '<button type="button" class="annot-tool-btn" data-tool="circle" aria-pressed="' + (state.demoTool === 'circle') + '">〇 圈起來（重要）</button>' +
+          '<button type="button" class="annot-tool-btn" data-tool="underline" aria-pressed="' + (state.demoTool === 'underline') + '">＿ 畫底線（怪怪的）</button>' +
+          '<button type="button" class="annot-tool-btn" data-tool="question" aria-pressed="' + (state.demoTool === 'question') + '">? 打問號（看不懂）</button>' +
+          '<button type="button" class="annot-tool-btn" data-tool="eraser" aria-pressed="' + (state.demoTool === 'eraser') + '">橡皮擦</button>' +
+          '</div>' +
+          '<div id="demo-hpi-prose" class="case-prose">' + renderAnnotatedProseHtml(st.hpiParagraphs, state.demoAnnotations, 'demo') + '</div>' +
+          '<div id="demo-annot-summary" class="annot-summary-box">' + renderAnnotationSummaryHtml(demoStats, 'demo') + '</div>' +
+          '</div>';
+      }
       html +=
-        '<div class="card" style="background:#fcfcfd;">' +
-        '<h4 class="kb-h3" style="margin-top:0;">現在病史：他自己是怎麼說的（點選工具後點擊詞句練習標注；同一詞句可同時疊加 〇、＿、? 多種標記）</h4>' +
-        '<div class="annot-toolbar" role="group" aria-label="示範案例標注工具" data-annot-scope="demo">' +
-        '<button type="button" class="annot-tool-btn" data-tool="circle" aria-pressed="' + (state.demoTool === 'circle') + '">〇 圈起來（重要）</button>' +
-        '<button type="button" class="annot-tool-btn" data-tool="underline" aria-pressed="' + (state.demoTool === 'underline') + '">＿ 畫底線（怪怪的）</button>' +
-        '<button type="button" class="annot-tool-btn" data-tool="question" aria-pressed="' + (state.demoTool === 'question') + '">? 打問號（看不懂）</button>' +
-        '<button type="button" class="annot-tool-btn" data-tool="eraser" aria-pressed="' + (state.demoTool === 'eraser') + '">橡皮擦</button>' +
-        '</div>' +
-        '<div id="demo-hpi-prose" class="case-prose">' + renderAnnotatedProseHtml(st.hpiParagraphs, state.demoAnnotations, 'demo') + '</div>' +
-        '<div id="demo-annot-summary" class="annot-summary-box">' + renderAnnotationSummaryHtml(demoStats, 'demo') + '</div>' +
-        '</div>' +
 
         '<div class="grid-2">' +
         '<div class="card card-crimson"><strong>過去病史</strong><ul class="kb-list">' +
@@ -5249,9 +5639,19 @@ window.renderQrSvg = function (text) {
     const wsForm = document.getElementById('ws-form');
     const wsReadonly = document.getElementById('ws-teacher-readonly');
     const mobileFormBtn = document.getElementById('btn-mobile-show-form');
+    const studentAnnotCtrls = document.getElementById('ws-student-annot-controls');
+    const clearWsAnnotsBtn = document.getElementById('btn-clear-ws-annots');
+    const teacherAnnotBar = document.getElementById('ws-teacher-annot-bar');
     if (wsForm) wsForm.hidden = state.isTeacher;
     if (wsReadonly) wsReadonly.hidden = !state.isTeacher;
     if (mobileFormBtn) mobileFormBtn.hidden = state.isTeacher;
+    if (studentAnnotCtrls) studentAnnotCtrls.hidden = state.isTeacher;
+    if (clearWsAnnotsBtn) clearWsAnnotsBtn.hidden = state.isTeacher;
+    if (teacherAnnotBar) teacherAnnotBar.hidden = !state.isTeacher;
+    if (state.currentView === 'worksheet') {
+      renderWorksheetCase();
+      renderTeacherWorksheetPanel();
+    }
   }
 
   function openQrDialog() {
@@ -5337,8 +5737,18 @@ window.renderQrSvg = function (text) {
       if (item.confidence !== '' && item.confidence !== undefined) {
         body += '<span class="badge badge-crimson">第一診斷把握度：' + escapeHtml(item.confidence) + '%</span>';
       }
-      if (item.annotationSummary) {
+      if (stNum === 2) {
+        const marksHtml = renderStudentMarksBlockHtml(
+          CASE_DATA.demoCase.stages[2].hpiParagraphs,
+          item.annotations,
+          item.annotationSummary
+        );
+        if (marksHtml) body += marksHtml;
+      } else if (item.annotationSummary) {
         body += '<p class="field-hint" style="margin:0;">標注：' + escapeHtml(item.annotationSummary) + '</p>';
+      }
+      if (!body) {
+        body = '<p class="field-hint" style="margin:0;">（已連線，尚未填寫內容）</p>';
       }
       return '<button type="button" class="response-card' + pickedCls + '" data-spotlight-idx="' + idx + '">' +
         '<div class="response-card-head"><span>' + escapeHtml(displayName) + '</span>' +
@@ -5356,17 +5766,104 @@ window.renderQrSvg = function (text) {
     document.getElementById('spotlight-title').textContent = '第 ' + stageNum + ' 段分享｜' + displayName;
 
     let html = '';
+    if (stageNum === 2) {
+      const marksHtml = renderStudentMarksBlockHtml(
+        CASE_DATA.demoCase.stages[2].hpiParagraphs,
+        item.annotations,
+        item.annotationSummary
+      );
+      if (marksHtml) {
+        html += '<div class="card card-crimson"><strong>病歷標注內容（〇 重要 ／ ＿ 怪怪的 ／ ? 看不懂）</strong>' + marksHtml + '</div>';
+      }
+    }
     if (item.q1) html += '<div class="card"><strong>' + escapeHtml(labels[0] || '第 1 題') + '</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(item.q1) + '</p></div>';
     if (item.q2) html += '<div class="card"><strong>' + escapeHtml(labels[1] || '第 2 題') + '</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(item.q2) + '</p></div>';
     if (item.q3) html += '<div class="card"><strong>' + escapeHtml(labels[2] || '第 3 題') + '</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(item.q3) + '</p></div>';
     if (item.confidence !== '' && item.confidence !== undefined) {
       html += '<div class="callout"><strong>排第一的診斷把握度：</strong>' + escapeHtml(item.confidence) + '%</div>';
     }
-    if (item.annotationSummary) {
+    if (stageNum !== 2 && item.annotationSummary) {
       html += '<div class="callout callout-warn"><strong>病歷標注摘要：</strong>' + escapeHtml(item.annotationSummary) + '</div>';
     }
-    document.getElementById('spotlight-body').innerHTML = html;
+    document.getElementById('spotlight-body').innerHTML = html || '<p class="field-hint">此筆紀錄尚無文字內容。</p>';
     document.getElementById('dialog-spotlight').showModal();
+  }
+
+  function openWorksheetSpotlightModal(sub, idx) {
+    if (!sub) return;
+    const caseObj = CASE_DATA.worksheetCases[sub.caseId || state.wsCaseId];
+    const displayName = state.teacherAnon
+      ? ('同學 #' + (idx + 1))
+      : ('受試者編號 ' + sub.participantId + (sub.stageLevel ? ' (' + sub.stageLevel + ')' : ''));
+    document.getElementById('spotlight-title').textContent =
+      '臨床案例 ' + (sub.caseId || state.wsCaseId) + ' 學習單｜' + displayName;
+
+    let html = '';
+    const marksHtml = renderStudentMarksBlockHtml(caseObj.paragraphs, sub.annotations, '', sub);
+    if (marksHtml) {
+      html += '<div class="card card-crimson"><strong>病歷標注內容（〇 重要 ／ ＿ 怪怪的 ／ ? 看不懂）</strong>' + marksHtml + '</div>';
+    }
+    if (sub.q1Summary) html += '<div class="card"><strong>1. 一句話描述病人</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(sub.q1Summary) + '</p></div>';
+    if (sub.ddx1) html += '<div class="card"><strong>2. 可能性第 1 位診斷</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(sub.ddx1) + '</p></div>';
+    if (sub.q3Dx || sub.q3Reason) {
+      html += '<div class="card"><strong>3. 絕對不能漏掉的診斷</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' +
+        escapeHtml(sub.q3Dx || '（未填診斷）') + (sub.q3Reason ? '\n理由：' + escapeHtml(sub.q3Reason) : '') + '</p></div>';
+    }
+    if (sub.q5Uncertain) html += '<div class="card"><strong>5. 目前最不確定</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(sub.q5Uncertain) + '</p></div>';
+    if (sub.q6Gap) html += '<div class="card"><strong>6. 知識缺口</strong><p style="white-space:pre-wrap;margin:0.4rem 0 0;">' + escapeHtml(sub.q6Gap) + '</p></div>';
+    if (sub.q7Confidence !== '' && sub.q7Confidence !== undefined) {
+      html += '<div class="callout"><strong>7. 第一診斷正確機率：</strong>' + escapeHtml(sub.q7Confidence) + '%</div>';
+    }
+    document.getElementById('spotlight-body').innerHTML = html || '<p class="field-hint">此份學習單尚無作答內容。</p>';
+    document.getElementById('dialog-spotlight').showModal();
+  }
+
+  function renderTeacherWorksheetPanel() {
+    if (!state.isTeacher) return;
+    const caseId = state.wsCaseId;
+    const caseObj = CASE_DATA.worksheetCases[caseId];
+    const subs = (state.teacherData.worksheets && state.teacherData.worksheets[caseId]) || [];
+    const countBadge = document.getElementById('ws-teacher-count-badge');
+    const container = document.getElementById('ws-teacher-submissions');
+    if (countBadge) {
+      countBadge.textContent = '案例 ' + caseId + ' 已送出 ' + subs.length + ' 份';
+    }
+    if (!container) return;
+    if (!subs.length) {
+      container.innerHTML = '<div class="callout" style="margin:0;">目前梯次尚無同學送出<strong>臨床案例 ' + escapeHtml(caseId) + '</strong> 的學習單（畫面每 4 秒自動更新，或按上方「立即更新看板」）。</div>';
+      return;
+    }
+
+    container.innerHTML = subs.map(function (sub, idx) {
+      const displayName = state.teacherAnon
+        ? ('同學 #' + (idx + 1))
+        : ('編號 ' + sub.participantId + (sub.stageLevel ? ' (' + sub.stageLevel + ')' : ''));
+      const isSelected = state.teacherSelectedWsPid === sub.participantId;
+      const marksHtml = renderStudentMarksBlockHtml(caseObj.paragraphs, sub.annotations, '', sub);
+      let qaHtml = '';
+      if (sub.q1Summary) qaHtml += '<p class="response-qa"><strong>Q1 摘要：</strong>' + escapeHtml(sub.q1Summary) + '</p>';
+      if (sub.ddx1) qaHtml += '<p class="response-qa"><strong>DDx #1：</strong>' + escapeHtml(sub.ddx1) + '</p>';
+      if (sub.q3Dx) qaHtml += '<p class="response-qa"><strong>Q3 不能漏掉：</strong>' + escapeHtml(sub.q3Dx) + '</p>';
+      if (sub.q5Uncertain) qaHtml += '<p class="response-qa"><strong>Q5 最不確定：</strong>' + escapeHtml(sub.q5Uncertain) + '</p>';
+      if (sub.q6Gap) qaHtml += '<p class="response-qa"><strong>Q6 知識缺口：</strong>' + escapeHtml(sub.q6Gap) + '</p>';
+      if (sub.q7Confidence !== '' && sub.q7Confidence !== undefined) {
+        qaHtml += '<span class="badge badge-crimson" style="align-self:flex-start;">把握度：' + escapeHtml(sub.q7Confidence) + '%</span>';
+      }
+
+      return '<div class="teacher-ws-card' + (isSelected ? ' is-selected' : '') + '">' +
+        '<div class="response-card-head">' +
+        '<span>' + escapeHtml(displayName) + ' <span class="badge">' + escapeHtml(sub.timepoint || '課後') + '</span></span>' +
+        '<span class="field-hint">' + escapeHtml((sub.timestamp || '').slice(11, 16)) + '</span>' +
+        '</div>' +
+        (marksHtml || '<p class="field-hint" style="margin:0;">（本份學習單未做病歷標記）</p>') +
+        qaHtml +
+        '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.25rem;">' +
+        '<button type="button" class="btn ' + (isSelected ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-teacher-ws-select="' + escapeHtml(sub.participantId) + '">' +
+        (isSelected ? '✓ 正在左側顯示該生標記' : '👁️ 在左側顯示該生標記') + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-teacher-ws-spotlight="' + escapeHtml(sub.participantId) + '">🔍 放大檢視作答</button>' +
+        '</div>' +
+        '</div>';
+    }).join('');
   }
 
   /* =========================================================================
@@ -5548,6 +6045,49 @@ window.renderQrSvg = function (text) {
 
     document.getElementById('ws-case-title').textContent = caseObj.title;
     document.getElementById('ws-case-subtitle').textContent = caseObj.subtitle;
+
+    if (state.isTeacher) {
+      const subs = (state.teacherData.worksheets && state.teacherData.worksheets[state.wsCaseId]) || [];
+      let selIdx = -1;
+      const selected = state.teacherSelectedWsPid
+        ? subs.find(function (s, i) {
+          if (s.participantId === state.teacherSelectedWsPid) {
+            selIdx = i;
+            return true;
+          }
+          return false;
+        })
+        : null;
+      const barLabel = document.getElementById('ws-teacher-annot-label');
+      const showAllBtn = document.getElementById('btn-ws-teacher-show-all');
+
+      if (selected) {
+        const displayName = state.teacherAnon
+          ? ('同學 #' + (selIdx + 1))
+          : ('編號 ' + selected.participantId + (selected.stageLevel ? ' (' + selected.stageLevel + ')' : ''));
+        document.getElementById('ws-case-prose').innerHTML =
+          renderAnnotatedProseHtml(caseObj.paragraphs, selected.annotations || {}, 'ws-readonly');
+        const marksHtml = renderStudentMarksBlockHtml(caseObj.paragraphs, selected.annotations || {}, '', selected);
+        document.getElementById('ws-annot-summary').innerHTML =
+          '<div style="font-weight:700;font-size:0.9rem;">👁️ ' + escapeHtml(displayName) + ' 的病歷標記內容</div>' +
+          (marksHtml || '<div class="field-hint">此份學習單未做病歷標記。</div>');
+        if (barLabel) {
+          barLabel.innerHTML = '👁️ 正在檢視 <strong>' + escapeHtml(displayName) + '</strong> 的病歷標記（左側已還原 〇 / ＿ / ? 位置）';
+        }
+        if (showAllBtn) showAllBtn.hidden = false;
+      } else {
+        state.teacherSelectedWsPid = '';
+        const heat = renderClassHeatmapProseAndSummary(caseObj.paragraphs, subs);
+        document.getElementById('ws-case-prose').innerHTML = heat.proseHtml;
+        document.getElementById('ws-annot-summary').innerHTML = heat.summaryHtml;
+        if (barLabel) {
+          barLabel.innerHTML = '📊 <strong>全班案例 ' + escapeHtml(state.wsCaseId) + ' 病歷標記熱區總覽</strong>（已送出 ' + subs.length + ' 份）';
+        }
+        if (showAllBtn) showAllBtn.hidden = true;
+      }
+      return;
+    }
+
     document.getElementById('ws-case-prose').innerHTML =
       renderAnnotatedProseHtml(caseObj.paragraphs, state.wsAnnotations, 'ws');
     const stats = computeAnnotationStats(caseObj.paragraphs, state.wsAnnotations);
@@ -5625,13 +6165,14 @@ window.renderQrSvg = function (text) {
       applySettingsToUi();
 
       if (res.isTeacher) {
-        state.teacherData = {
-          participants: res.participants || [],
-          responses: res.responses || { Stage1: [], Stage2: [], Stage3: [] },
-          spreadsheetUrl: res.spreadsheetUrl || '',
-        };
+        applyTeacherDataFromRes(res);
         updateTeacherDockUi();
         renderTeacherLiveWall();
+        refreshTeacherDemoHeatmap();
+        if (state.currentView === 'worksheet') {
+          renderWorksheetCase();
+          renderTeacherWorksheetPanel();
+        }
       }
 
       if (state.currentView === 'demo') {
@@ -5905,6 +6446,26 @@ window.renderQrSvg = function (text) {
         return;
       }
 
+      // 教師學習單：點選學生卡片於左側還原病歷標記
+      const wsSelectBtn = e.target.closest('[data-teacher-ws-select]');
+      if (wsSelectBtn && state.isTeacher) {
+        const pid = wsSelectBtn.dataset.teacherWsSelect;
+        state.teacherSelectedWsPid = (state.teacherSelectedWsPid === pid) ? '' : pid;
+        renderWorksheetCase();
+        renderTeacherWorksheetPanel();
+        return;
+      }
+
+      // 教師學習單：放大檢視該生完整作答與標記
+      const wsSpotBtn = e.target.closest('[data-teacher-ws-spotlight]');
+      if (wsSpotBtn && state.isTeacher) {
+        const pid = wsSpotBtn.dataset.teacherWsSpotlight;
+        const subs = (state.teacherData.worksheets && state.teacherData.worksheets[state.wsCaseId]) || [];
+        const idx = subs.findIndex(function (s) { return s.participantId === pid; });
+        if (idx >= 0) openWorksheetSpotlightModal(subs[idx], idx);
+        return;
+      }
+
       // 知識庫全部展開 / 全部收合
       const kbAction = e.target.closest('[data-action]');
       if (kbAction) {
@@ -5945,8 +6506,7 @@ window.renderQrSvg = function (text) {
       let annotSummary = '';
       if (stNum === 2) {
         const stStats = computeAnnotationStats(CASE_DATA.demoCase.stages[2].hpiParagraphs, state.demoAnnotations);
-        annotSummary = '〇:' + stStats.circleCount + ' ＿:' + stStats.underlineCount + ' ?:' + stStats.questionCount +
-          (stStats.circleText ? '（' + stStats.circleText.slice(0, 60) + '）' : '');
+        annotSummary = formatFullAnnotationSummary(stStats);
       }
 
       const payload = {
@@ -5994,11 +6554,7 @@ window.renderQrSvg = function (text) {
         state.isTeacher = true;
         state.teacherPin = pin;
         state.settings = Object.assign(state.settings, res.settings || {});
-        state.teacherData = {
-          participants: res.participants || [],
-          responses: res.responses || { Stage1: [], Stage2: [], Stage3: [] },
-          spreadsheetUrl: res.spreadsheetUrl || '',
-        };
+        applyTeacherDataFromRes(res);
         document.getElementById('dialog-teacher-pin').close('ok');
         document.getElementById('main-workflow-nav').hidden = false;
         state.demoViewStage = state.settings.unlockedStage;
@@ -6024,6 +6580,7 @@ window.renderQrSvg = function (text) {
         });
         if (res && res.ok) {
           state.settings = Object.assign(state.settings, res.settings || {});
+          applyTeacherDataFromRes(res);
           state.demoViewStage = targetStage;
           state.pickedParticipantId = '';
           updateTeacherDockUi();
@@ -6051,6 +6608,11 @@ window.renderQrSvg = function (text) {
       state.teacherAnon = !state.teacherAnon;
       updateTeacherDockUi();
       renderTeacherLiveWall();
+      refreshTeacherDemoHeatmap();
+      if (state.currentView === 'worksheet') {
+        renderWorksheetCase();
+        renderTeacherWorksheetPanel();
+      }
     });
 
     document.getElementById('btn-teacher-pick').addEventListener('click', function () {
@@ -6081,14 +6643,11 @@ window.renderQrSvg = function (text) {
               targetStage: 'Stage' + stNum,
             });
             if (res && res.ok) {
-              state.teacherData = {
-                participants: res.participants || [],
-                responses: res.responses || { Stage1: [], Stage2: [], Stage3: [] },
-                spreadsheetUrl: res.spreadsheetUrl || '',
-              };
+              applyTeacherDataFromRes(res);
               state.pickedParticipantId = '';
               delete state.myStageResponses['Stage' + stNum];
               renderTeacherLiveWall();
+              refreshTeacherDemoHeatmap();
               showToast('已清除第 ' + stNum + ' 段全班課堂回覆');
             }
           } catch (err) {
@@ -6111,14 +6670,11 @@ window.renderQrSvg = function (text) {
               targetStage: 'ALL',
             });
             if (res && res.ok) {
-              state.teacherData = {
-                participants: res.participants || [],
-                responses: res.responses || { Stage1: [], Stage2: [], Stage3: [] },
-                spreadsheetUrl: res.spreadsheetUrl || '',
-              };
+              applyTeacherDataFromRes(res);
               state.pickedParticipantId = '';
               state.myStageResponses = {};
               renderTeacherLiveWall();
+              refreshTeacherDemoHeatmap();
               showToast('已清除本梯次全部課堂回覆');
             }
           } catch (err) {
@@ -6176,13 +6732,11 @@ window.renderQrSvg = function (text) {
         });
         if (res && res.ok) {
           state.settings = Object.assign(state.settings, res.settings || {});
-          state.teacherData = {
-            participants: res.participants || [],
-            responses: res.responses || { Stage1: [], Stage2: [], Stage3: [] },
-            spreadsheetUrl: res.spreadsheetUrl || '',
-          };
+          applyTeacherDataFromRes(res);
+          state.teacherSelectedWsPid = '';
           applySettingsToUi();
           renderTeacherLiveWall();
+          refreshTeacherDemoHeatmap();
           document.getElementById('dialog-teacher-settings').close('saved');
           showToast('系統設定與表單連結已更新！');
         }
@@ -6196,6 +6750,7 @@ window.renderQrSvg = function (text) {
     document.getElementById('btn-teacher-exit').addEventListener('click', function () {
       state.isTeacher = false;
       state.teacherPin = '';
+      state.teacherSelectedWsPid = '';
       updateTeacherDockUi();
       renderDemoStagePills();
       renderDemoStageBody();
@@ -6207,12 +6762,20 @@ window.renderQrSvg = function (text) {
     // 6. 學習單互動事件
     document.querySelectorAll('input[name="wsCaseId"]').forEach(function (radio) {
       radio.addEventListener('change', function () {
-        saveWorksheetDraft();
+        if (!state.isTeacher) saveWorksheetDraft();
         state.wsCaseId = radio.value;
-        loadWorksheetDraft();
+        state.teacherSelectedWsPid = '';
+        if (!state.isTeacher) loadWorksheetDraft();
         renderWorksheetCase();
+        if (state.isTeacher) renderTeacherWorksheetPanel();
         document.getElementById('ws-submitted-banner').hidden = true;
       });
+    });
+
+    document.getElementById('btn-ws-teacher-show-all').addEventListener('click', function () {
+      state.teacherSelectedWsPid = '';
+      renderWorksheetCase();
+      renderTeacherWorksheetPanel();
     });
 
     document.querySelectorAll('input[name="wsTimepoint"]').forEach(function (radio) {
@@ -6418,6 +6981,7 @@ window.renderQrSvg = function (text) {
   }
 
   function toggleSegmentMark(scope, segId) {
+    if (scope === 'ws-readonly') return;
     const map = scope === 'ws' ? state.wsAnnotations : state.demoAnnotations;
     const tool = scope === 'ws' ? state.wsTool : state.demoTool;
     if (tool === 'eraser') {
@@ -6448,6 +7012,7 @@ window.renderQrSvg = function (text) {
     if (!proseEl || !sumEl) return;
     proseEl.innerHTML = renderAnnotatedProseHtml(st.hpiParagraphs, state.demoAnnotations, 'demo');
     sumEl.innerHTML = renderAnnotationSummaryHtml(computeAnnotationStats(st.hpiParagraphs, state.demoAnnotations), 'demo');
+    scheduleDemoAnnotationAutoSync();
   }
 
   async function doSubmitWorksheet(data, stats) {
