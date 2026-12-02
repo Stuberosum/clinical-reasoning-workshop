@@ -1351,6 +1351,37 @@ dialog::backdrop {
   color: var(--slate-700);
 }
 
+.inline-qr-btn {
+  align-self: center;
+  padding: 0.5rem 0.65rem;
+  background: #ffffff;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inline-qr-btn:hover {
+  border-color: var(--crimson);
+  box-shadow: var(--shadow-sm);
+}
+
+.inline-qr-btn svg {
+  display: block;
+  width: 148px;
+  height: 148px;
+}
+
+.inline-qr-caption {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--slate-600);
+}
+
 /* Teacher Class Annotation Heatmap & Student Mark Badges */
 .heat-seg {
   display: inline;
@@ -1485,7 +1516,7 @@ dialog::backdrop {
           <button type="button" id="btn-copy-id" class="btn-link-pill">複製編號</button>
           <button type="button" id="btn-switch-student" class="btn-link-pill">切換</button>
         </div>
-        <button type="button" id="btn-header-qr" class="btn btn-secondary btn-sm" data-open-qr="1">QR Code</button>
+        <button type="button" id="btn-header-qr" class="btn btn-secondary btn-sm" data-open-qr="entry">入場／問卷 QR</button>
         <button type="button" id="btn-open-teacher" class="btn btn-secondary btn-sm">教師控場</button>
       </div>
     </div>
@@ -1534,6 +1565,7 @@ dialog::backdrop {
           <button type="button" id="btn-teacher-notes-toggle" class="btn btn-secondary btn-sm" aria-pressed="true">隱藏講稿備忘</button>
           <button type="button" id="btn-teacher-anon-toggle" class="btn btn-secondary btn-sm" aria-pressed="false">隱藏學生編號</button>
           <button type="button" id="btn-teacher-pick" class="btn btn-primary btn-sm">隨機抽同學分享</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="entry">入場／問卷 QR</button>
           <button type="button" id="btn-teacher-settings" class="btn btn-secondary btn-sm">表單網址與梯次設定</button>
           <a id="teacher-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" hidden>開啟試算表</a>
           <button type="button" id="btn-teacher-exit" class="btn btn-ghost btn-sm" style="color:#f8fafc;border-color:#475569;">離開教師模式</button>
@@ -1568,8 +1600,11 @@ dialog::backdrop {
         <div class="callout" style="margin-bottom:0;">
           <strong>安心說明：</strong>所有學習單與問卷皆<strong>不計分、不列入見習評核</strong>，也不會提供給臨床教師。完成全部流程後致贈受試者津貼 <strong>NT$ 250</strong>。
         </div>
-        <div class="home-hero-actions">
-          <button type="button" id="btn-home-qr" class="btn btn-primary" data-open-qr="1">顯示入場 QR Code（供學生掃描）</button>
+        <div class="home-hero-actions" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;">
+          <button type="button" id="btn-home-qr" class="btn btn-primary btn-sm" data-open-qr="entry">入場 QR Code</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="preSurvey">① 課前問卷 QR</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="preTest">② 課前測驗 QR</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-qr="postSurvey">④ 課後問卷 QR</button>
         </div>
       </div>
 
@@ -1629,8 +1664,10 @@ dialog::backdrop {
               <h3 class="card-title" style="margin-top:0.4rem;">IRB 受試者同意書</h3>
               <p class="field-hint">IRB 核准案號：B202505085。請確認已閱讀並完成同意書簽署。</p>
             </div>
+            <button type="button" id="inline-qr-irb" class="inline-qr-btn" data-open-qr="irb" hidden></button>
             <div class="form-task-actions">
               <a id="link-irb" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" hidden>開啟同意書表單</a>
+              <button type="button" id="btn-qr-irb" class="btn btn-secondary btn-sm" data-open-qr="irb" hidden>放大 QR Code</button>
               <button type="button" class="btn btn-secondary btn-sm" data-track-step="irb">我已完成同意書</button>
             </div>
           </article>
@@ -1641,8 +1678,10 @@ dialog::backdrop {
               <h3 class="card-title" style="margin-top:0.4rem;">臨床推理課前問卷（IMSR-D）</h3>
               <p class="field-hint">關於你平常如何學習與解決診斷問題（沒有對錯，依真實情形填答）。</p>
             </div>
+            <button type="button" id="inline-qr-preSurvey" class="inline-qr-btn" data-open-qr="preSurvey"></button>
             <div class="form-task-actions">
               <a id="link-preSurvey" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-track-step="preSurvey">開啟課前問卷表單</a>
+              <button type="button" id="btn-qr-preSurvey" class="btn btn-secondary btn-sm" data-open-qr="preSurvey">放大 QR Code</button>
               <button type="button" class="btn btn-ghost btn-sm" data-track-step="preSurvey">標記已完成</button>
             </div>
           </article>
@@ -1653,8 +1692,10 @@ dialog::backdrop {
               <h3 class="card-title" style="margin-top:0.4rem;">心血管醫學基礎知識前測（20 題）</h3>
               <p class="field-hint">僅供研究分析使用，不計成績；憑目前印象作答即可，不需查資料。</p>
             </div>
+            <button type="button" id="inline-qr-preTest" class="inline-qr-btn" data-open-qr="preTest"></button>
             <div class="form-task-actions">
               <a id="link-preTest" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-track-step="preTest">開啟知識前測表單</a>
+              <button type="button" id="btn-qr-preTest" class="btn btn-secondary btn-sm" data-open-qr="preTest">放大 QR Code</button>
               <button type="button" class="btn btn-ghost btn-sm" data-track-step="preTest">標記已完成</button>
             </div>
           </article>
@@ -1938,8 +1979,10 @@ dialog::backdrop {
               <h3 class="card-title" style="margin-top:0.35rem;">工作坊後學習問卷（整合版）</h3>
               <p class="field-hint">包含後設認知量表、教材認知負荷與學習回饋，沒有標準答案，請依真實感受作答。</p>
             </div>
+            <button type="button" id="inline-qr-postSurvey" class="inline-qr-btn" data-open-qr="postSurvey"></button>
             <div class="form-task-actions">
               <a id="link-postSurvey" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-track-step="postSurvey">開啟課後問卷 Google 表單</a>
+              <button type="button" id="btn-qr-postSurvey" class="btn btn-secondary btn-sm" data-open-qr="postSurvey">放大 QR Code</button>
               <button type="button" class="btn btn-secondary btn-sm" data-track-step="postSurvey">標記已完成</button>
             </div>
           </article>
@@ -2124,22 +2167,29 @@ dialog::backdrop {
     </div>
   </dialog>
 
-  <!-- Modal 6: 學生入場 QR Code 投影視窗 -->
-  <dialog id="dialog-qrcode" closedby="any" aria-labelledby="qrcode-title">
+  <!-- Modal 6: 工作坊與問卷 QR Code 投影視窗 -->
+  <dialog id="dialog-qrcode" class="dialog-wide" closedby="any" aria-labelledby="qrcode-title">
     <div class="dialog-header">
-      <h1 id="qrcode-title">見習醫學生臨床推理工作坊｜入場 QR Code</h1>
+      <h1 id="qrcode-title">工作坊與問卷 QR Code</h1>
       <form method="dialog"><button type="submit" value="close" class="btn btn-ghost btn-sm">關閉</button></form>
     </div>
     <div class="dialog-body">
-      <div class="qrcode-modal-box">
-        <span id="qrcode-session-badge" class="badge badge-crimson"></span>
-        <p class="field-hint" style="margin:0;">請學生以手機相機掃描下方 QR Code 進入互動工作坊，並輸入紙條上的受試者編號。</p>
-        <div id="qrcode-svg-box" class="qrcode-svg-box"></div>
-        <div id="qrcode-url-text" class="qrcode-url-box"></div>
+      <div id="qr-tablist" class="subtab-list" role="tablist" aria-label="切換 QR Code 項目">
+        <button type="button" role="tab" id="tab-qr-entry" class="subtab-btn" data-qr-key="entry" data-panel="panel-qr-entry" aria-selected="true" tabindex="0">🏠 工作坊入場</button>
+        <button type="button" role="tab" id="tab-qr-preSurvey" class="subtab-btn" data-qr-key="preSurvey" data-panel="panel-qr-preSurvey" aria-selected="false" tabindex="-1">① 課前問卷</button>
+        <button type="button" role="tab" id="tab-qr-preTest" class="subtab-btn" data-qr-key="preTest" data-panel="panel-qr-preTest" aria-selected="false" tabindex="-1">② 課前測驗</button>
+        <button type="button" role="tab" id="tab-qr-postSurvey" class="subtab-btn" data-qr-key="postSurvey" data-panel="panel-qr-postSurvey" aria-selected="false" tabindex="-1">④ 課後問卷</button>
+        <button type="button" role="tab" id="tab-qr-irb" class="subtab-btn" data-qr-key="irb" data-panel="panel-qr-irb" aria-selected="false" tabindex="-1" hidden>IRB 同意書</button>
       </div>
+      <div role="tabpanel" id="panel-qr-entry" aria-labelledby="tab-qr-entry"><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="entry"></div></div></div>
+      <div role="tabpanel" id="panel-qr-preSurvey" aria-labelledby="tab-qr-preSurvey" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="preSurvey"></div></div></div>
+      <div role="tabpanel" id="panel-qr-preTest" aria-labelledby="tab-qr-preTest" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="preTest"></div></div></div>
+      <div role="tabpanel" id="panel-qr-postSurvey" aria-labelledby="tab-qr-postSurvey" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="postSurvey"></div></div></div>
+      <div role="tabpanel" id="panel-qr-irb" aria-labelledby="tab-qr-irb" hidden><div class="subtab-panel-inner"><div class="qrcode-modal-box" data-qr-panel-box="irb"></div></div></div>
     </div>
     <div class="dialog-footer">
-      <button type="button" id="btn-copy-qr-url" class="btn btn-secondary btn-sm">複製入場網址</button>
+      <a id="btn-open-qr-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">開啟此連結</a>
+      <button type="button" id="btn-copy-qr-url" class="btn btn-secondary btn-sm">複製網址</button>
       <form method="dialog"><button type="submit" value="close" class="btn btn-primary btn-sm" autofocus>關閉</button></form>
     </div>
   </dialog>
@@ -4465,7 +4515,7 @@ var qrcode = function() {
     return qrcode;
 }));
 
-window.renderQrSvg = function (text) {
+window.renderQrSvg = function (text, ariaLabel) {
   var qr = qrcode(0, "M");
   qr.addData(String(text || ""), "Byte");
   qr.make();
@@ -4480,7 +4530,8 @@ window.renderQrSvg = function (text) {
       }
     }
   }
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + " " + total + '" width="320" height="320" role="img" aria-label="工作坊入場 QR Code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path d="' + paths.join("") + '" fill="#000000"/></svg>';
+  var safeLabel = String(ariaLabel || "QR Code").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + " " + total + '" width="320" height="320" role="img" aria-label="' + safeLabel + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path d="' + paths.join("") + '" fill="#000000"/></svg>';
 };
 </script>
 
@@ -4503,6 +4554,11 @@ window.renderQrSvg = function (text) {
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
   const REMOTE_API_URL = BOOT_PARAMS.apiEndpoint || '';
   const DEFAULT_ENTRY_URL = 'https://stuberosum.github.io/clinical-reasoning-workshop/';
+  const DEFAULT_FORM_URLS = {
+    preSurvey: 'https://docs.google.com/forms/d/e/1FAIpQLSehNI4Jgkk43FbDkY0c1pIVzmomH4mi9yPiL2qKS-O6iBY7-Q/viewform?usp=header',
+    preTest: 'https://docs.google.com/forms/d/e/1FAIpQLSf6Uyo4mDvCWPEU0TQLNo9kiKC1zXWXE4u-N0aD5TAESQZVNQ/viewform?usp=header',
+    postSurvey: 'https://docs.google.com/forms/d/e/1FAIpQLSc77-EroUDHJ4lBUIsObVpKr87LaSTi2dYEzccAlQnMTJSXoA/viewform?usp=header',
+  };
 
   const STORAGE_KEYS = {
     USER: 'crw_user_v1',
@@ -4517,9 +4573,9 @@ window.renderQrSvg = function (text) {
       sessionCode: 'CLERK-2026',
       workshopTitle: CASE_DATA.meta.title,
       irbFormUrl: '',
-      preSurveyUrl: '',
-      preTestUrl: '',
-      postSurveyUrl: '',
+      preSurveyUrl: DEFAULT_FORM_URLS.preSurvey,
+      preTestUrl: DEFAULT_FORM_URLS.preTest,
+      postSurveyUrl: DEFAULT_FORM_URLS.postSurvey,
       workshopMode: 'post_only',
       caseAssignment: 'auto_ab',
       unlockedStage: 0,
@@ -4527,6 +4583,7 @@ window.renderQrSvg = function (text) {
       cxrImageUrl: '',
       webAppUrl: DEFAULT_ENTRY_URL,
     },
+    activeQrKey: 'entry',
     participantProgress: {
       irbDone: false,
       preSurveyDone: false,
@@ -4910,7 +4967,9 @@ window.renderQrSvg = function (text) {
       });
       if (focusIt) targetTab.focus();
       targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      tablistEl.dispatchEvent(new CustomEvent('tabchange', { detail: { tab: targetTab } }));
     }
+    tablistEl._activateTab = activateTab;
 
     tablistEl.addEventListener('click', function (e) {
       const btn = e.target.closest('[role="tab"]');
@@ -4921,16 +4980,17 @@ window.renderQrSvg = function (text) {
 
     tablistEl.addEventListener('keydown', function (e) {
       if (e.isComposing) return;
-      const idx = tabs.indexOf(document.activeElement);
+      const visibleTabs = tabs.filter(function (t) { return !t.hidden; });
+      const idx = visibleTabs.indexOf(document.activeElement);
       if (idx === -1) return;
       let next = idx;
-      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight') next = (idx + 1) % visibleTabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + visibleTabs.length) % visibleTabs.length;
       else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = tabs.length - 1;
+      else if (e.key === 'End') next = visibleTabs.length - 1;
       else return;
       e.preventDefault();
-      activateTab(tabs[next], true);
+      activateTab(visibleTabs[next], true);
     });
   }
 
@@ -4969,30 +5029,94 @@ window.renderQrSvg = function (text) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function getQrItemsMap() {
+    const s = state.settings || {};
+    const sess = s.sessionCode || 'CLERK-2026';
+    return {
+      entry: {
+        key: 'entry',
+        title: '工作坊互動系統入場',
+        badge: '目前梯次：' + sess,
+        hint: '請學生以手機相機掃描下方 QR Code 進入互動工作坊，並輸入紙條上的受試者編號。',
+        url: s.webAppUrl || DEFAULT_ENTRY_URL,
+      },
+      preSurvey: {
+        key: 'preSurvey',
+        title: 'CV 臨床推理－課前問卷（IMSR-D）',
+        badge: '步驟 1-2｜課前問卷',
+        hint: '請掃描填寫「CV 臨床推理－課前問卷」，並填入紙條上的受試者編號（全部不計分）。',
+        url: s.preSurveyUrl || DEFAULT_FORM_URLS.preSurvey,
+      },
+      preTest: {
+        key: 'preTest',
+        title: 'CV 臨床推理－課前測驗（20 題）',
+        badge: '步驟 1-3｜心血管知識前測',
+        hint: '請掃描填寫「CV 臨床推理－課前測驗（20 題）」，憑目前印象作答即可，不計入見習成績。',
+        url: s.preTestUrl || DEFAULT_FORM_URLS.preTest,
+      },
+      postSurvey: {
+        key: 'postSurvey',
+        title: 'CV 臨床推理－課後問卷',
+        badge: '步驟 4｜工作坊後學習問卷',
+        hint: '請掃描填寫「CV 臨床推理－課後問卷」（約 5 分鐘），完成全部步驟即可領取受試者津貼。',
+        url: s.postSurveyUrl || DEFAULT_FORM_URLS.postSurvey,
+      },
+      irb: {
+        key: 'irb',
+        title: 'IRB 受試者知情同意書',
+        badge: '步驟 1-1｜IRB B202505085',
+        hint: '請掃描開啟 IRB 知情同意書 Google 表單。',
+        url: s.irbFormUrl || '',
+      },
+    };
+  }
+
   function applySettingsToUi() {
     const s = state.settings;
+    const qrItems = getQrItemsMap();
     document.getElementById('app-title').textContent = s.workshopTitle || CASE_DATA.meta.title;
     document.getElementById('header-session-badge').textContent = '梯次：' + (s.sessionCode || 'CLERK-2026');
 
     const linkMap = [
-      ['link-irb', s.irbFormUrl, '開啟同意書表單'],
-      ['link-preSurvey', s.preSurveyUrl, '開啟課前問卷表單'],
-      ['link-preTest', s.preTestUrl, '開啟知識前測表單'],
-      ['link-postSurvey', s.postSurveyUrl, '開啟課後問卷 Google 表單'],
+      ['irb', 'link-irb', qrItems.irb.url, '開啟同意書表單'],
+      ['preSurvey', 'link-preSurvey', qrItems.preSurvey.url, '開啟課前問卷表單'],
+      ['preTest', 'link-preTest', qrItems.preTest.url, '開啟知識前測表單'],
+      ['postSurvey', 'link-postSurvey', qrItems.postSurvey.url, '開啟課後問卷 Google 表單'],
     ];
 
     linkMap.forEach(function (item) {
-      const a = document.getElementById(item[0]);
-      if (!a) return;
-      if (item[1]) {
-        a.href = item[1];
-        a.hidden = false;
-        a.textContent = item[2];
-      } else {
-        a.hidden = true;
-        a.removeAttribute('href');
+      const key = item[0];
+      const a = document.getElementById(item[1]);
+      const url = item[2];
+      if (a) {
+        if (url) {
+          a.href = url;
+          a.hidden = false;
+          a.textContent = item[3];
+        } else {
+          a.hidden = true;
+          a.removeAttribute('href');
+        }
+      }
+      const inlineBtn = document.getElementById('inline-qr-' + key);
+      const modalBtn = document.getElementById('btn-qr-' + key);
+      if (inlineBtn) {
+        if (url && typeof window.renderQrSvg === 'function') {
+          inlineBtn.innerHTML = window.renderQrSvg(url, qrItems[key].title + ' QR Code') +
+            '<span class="inline-qr-caption">手機掃描或點擊放大</span>';
+          inlineBtn.hidden = false;
+        } else {
+          inlineBtn.innerHTML = '';
+          inlineBtn.hidden = true;
+        }
+      }
+      if (modalBtn) {
+        modalBtn.hidden = !url;
       }
     });
+
+    const irbTab = document.getElementById('tab-qr-irb');
+    if (irbTab) irbTab.hidden = !qrItems.irb.url;
 
     const isPrePost = s.workshopMode === 'pre_post';
     document.getElementById('pretest-worksheet-callout').hidden = !isPrePost;
@@ -5654,17 +5778,54 @@ window.renderQrSvg = function (text) {
     }
   }
 
-  function openQrDialog() {
-    const targetUrl = state.settings.webAppUrl || DEFAULT_ENTRY_URL;
-    const box = document.getElementById('qrcode-svg-box');
-    const urlText = document.getElementById('qrcode-url-text');
-    const sessBadge = document.getElementById('qrcode-session-badge');
-    if (sessBadge) sessBadge.textContent = '目前梯次：' + (state.settings.sessionCode || 'CLERK-2026');
-    if (urlText) urlText.textContent = targetUrl;
-    if (box && typeof window.renderQrSvg === 'function') {
-      box.innerHTML = window.renderQrSvg(targetUrl);
+  function syncQrModalFooter(qrKey) {
+    const items = getQrItemsMap();
+    const item = items[qrKey] && items[qrKey].url ? items[qrKey] : items.entry;
+    state.activeQrKey = item.key;
+    const openLink = document.getElementById('btn-open-qr-link');
+    if (openLink) {
+      openLink.href = item.url;
+      openLink.textContent = item.key === 'entry' ? '在新分頁開啟入口' : '直接開啟此表單';
     }
-    document.getElementById('dialog-qrcode').showModal();
+  }
+
+  function openQrDialog(requestedKey) {
+    const items = getQrItemsMap();
+    let key = (!requestedKey || requestedKey === '1') ? 'entry' : String(requestedKey);
+    if (!items[key] || !items[key].url) key = 'entry';
+
+    const irbTab = document.getElementById('tab-qr-irb');
+    if (irbTab) irbTab.hidden = !items.irb.url;
+
+    Object.keys(items).forEach(function (k) {
+      const box = document.querySelector('[data-qr-panel-box="' + k + '"]');
+      const it = items[k];
+      if (!box) return;
+      if (!it.url) {
+        box.innerHTML = '<p class="field-hint">尚未設定此項目連結。</p>';
+        return;
+      }
+      const svgHtml = typeof window.renderQrSvg === 'function'
+        ? window.renderQrSvg(it.url, it.title + ' QR Code')
+        : '';
+      box.innerHTML =
+        '<span class="badge badge-crimson">' + escapeHtml(it.badge) + '</span>' +
+        '<h2 style="margin:0;font-size:1.15rem;font-weight:800;color:var(--slate-900);">' + escapeHtml(it.title) + '</h2>' +
+        '<p class="field-hint" style="margin:0;">' + escapeHtml(it.hint) + '</p>' +
+        '<div class="qrcode-svg-box">' + svgHtml + '</div>' +
+        '<div class="qrcode-url-box">' + escapeHtml(it.url) + '</div>';
+    });
+
+    const tablist = document.getElementById('qr-tablist');
+    const targetTab = document.getElementById('tab-qr-' + key) || document.getElementById('tab-qr-entry');
+    if (tablist && typeof tablist._activateTab === 'function' && targetTab) {
+      tablist._activateTab(targetTab, false);
+    } else {
+      syncQrModalFooter(key);
+    }
+
+    const dlg = document.getElementById('dialog-qrcode');
+    if (dlg && !dlg.open) dlg.showModal();
   }
 
   function updateTeacherDockUi() {
@@ -6305,10 +6466,10 @@ window.renderQrSvg = function (text) {
         return;
       }
 
-      // 開啟入場 QR Code 投影視窗
+      // 開啟工作坊／問卷 QR Code 投影視窗
       const qrBtn = e.target.closest('[data-open-qr]');
       if (qrBtn) {
-        openQrDialog();
+        openQrDialog(qrBtn.dataset.openQr);
         return;
       }
 
@@ -6684,12 +6845,22 @@ window.renderQrSvg = function (text) {
       );
     });
 
+    const qrTablist = document.getElementById('qr-tablist');
+    if (qrTablist) {
+      qrTablist.addEventListener('tabchange', function (e) {
+        const key = e && e.detail && e.detail.tab && e.detail.tab.dataset.qrKey;
+        if (key) syncQrModalFooter(key);
+      });
+    }
+
     document.getElementById('btn-copy-qr-url').addEventListener('click', function () {
-      const url = document.getElementById('qrcode-url-text').textContent.trim();
+      const items = getQrItemsMap();
+      const item = items[state.activeQrKey] || items.entry;
+      const url = item && item.url ? item.url : '';
       if (!url) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
-          showToast('已複製工作坊入場網址！');
+          showToast('已複製「' + item.title + '」網址！');
         });
       } else {
         showToast('網址：' + url);
